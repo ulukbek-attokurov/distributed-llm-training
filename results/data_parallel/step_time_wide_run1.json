@@ -1,0 +1,67 @@
+{
+  "model": "wide",
+  "layers": 8,
+  "width": 2048,
+  "tensors": 16,
+  "params": 33570816,
+  "batch_per_rank": 64,
+  "world_size": 2,
+  "threads_per_rank": 1,
+  "rounds_kept": 20,
+  "rows": [
+    {
+      "mode": "compute only",
+      "median_ms": 260.41928300401196,
+      "min_ms": 248.69675701484084,
+      "max_ms": 465.65702100633644
+    },
+    {
+      "mode": "comm only",
+      "median_ms": 84.38058399769943,
+      "min_ms": 79.84151100390591,
+      "max_ms": 496.37709400849417
+    },
+    {
+      "mode": "after backward",
+      "median_ms": 374.30031200347,
+      "min_ms": 353.1200799916405,
+      "max_ms": 6282.9133499762975
+    },
+    {
+      "mode": "blocking hooks",
+      "median_ms": 381.4796454971656,
+      "min_ms": 367.8540109831374,
+      "max_ms": 487.5325720058754
+    },
+    {
+      "mode": "overlap, per tensor",
+      "median_ms": 352.5140905112494,
+      "min_ms": 336.31426698411815,
+      "max_ms": 442.2517089988105
+    },
+    {
+      "mode": "buckets 1 MiB",
+      "median_ms": 426.7365519917803,
+      "min_ms": 406.392965989653,
+      "max_ms": 548.3498579997104
+    },
+    {
+      "mode": "buckets 4 MiB",
+      "median_ms": 429.8491939989617,
+      "min_ms": 400.48895799554884,
+      "max_ms": 538.4516210178845
+    },
+    {
+      "mode": "buckets 25 MiB",
+      "median_ms": 437.2020865121158,
+      "min_ms": 406.00903998711146,
+      "max_ms": 504.93169800029136
+    },
+    {
+      "mode": "buckets 128 MiB",
+      "median_ms": 454.3548074871069,
+      "min_ms": 436.0144819947891,
+      "max_ms": 738.5830249986611
+    }
+  ]
+}
