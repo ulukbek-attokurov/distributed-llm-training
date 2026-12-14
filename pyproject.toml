@@ -1,6 +1,6 @@
 [project]
 name = "distributed-llm-training"
-version = "0.1.0"
+version = "0.2.0"
 description = "The parallelism techniques behind large-model training, built from scratch with torch.distributed and measured"
 readme = "README.md"
 license = "MIT"
@@ -15,7 +15,11 @@ requires = ["uv_build>=0.11.24,<0.12.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
-dev = ["pytest>=9.1", "ruff>=0.16"]
+dev = [
+    "pytest>=9.1",
+    "ruff>=0.16",
+    "transformers==4.57.1",
+]
 
 # CPU-only torch: every check runs on CPU processes (gloo backend), locally and in CI.
 [[tool.uv.index]]

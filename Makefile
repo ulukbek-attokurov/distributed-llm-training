@@ -1,4 +1,4 @@
-.PHONY: check lint test fmt results correctness comm-granularity step-time copy-cost timeline figures
+.PHONY: check lint test fmt results ring-cost sft-correctness correctness comm-granularity step-time copy-cost timeline figures
 
 # Every distributed run: CPU processes on the gloo backend, one compute thread per rank.
 TORCHRUN = OMP_NUM_THREADS=1 uv run torchrun --standalone
@@ -17,7 +17,17 @@ fmt:
 	uv run ruff format .
 	uv run ruff check --fix .
 
-results: correctness comm-granularity step-time copy-cost timeline figures   ## everything behind the README (≈ 15 min)
+results: ring-cost correctness comm-granularity step-time copy-cost timeline sft-correctness figures   ## every CPU experiment (≈ 20 min)
+
+ring-cost:   ## time of three all-reduces against message size, 3 runs each on 2, 3 and 4 ranks (≈ 3 min)
+	for n in 2 3 4; do for i in 1 2 3; do $(TORCHRUN) --nproc-per-node $$n \
+		-m distributed_llm_training.experiments.ring_cost --out results/collectives/ring_cost_$${n}ranks_run$$i.json; done; done
+	MALLOC_MMAP_THRESHOLD_=1073741824 MALLOC_TRIM_THRESHOLD_=4294967296 $(TORCHRUN) --nproc-per-node 2 \
+		-m distributed_llm_training.experiments.ring_cost --out results/collectives/ring_cost_2ranks_reused_memory.json
+
+sft-correctness:   ## data-parallel fine-tuning step and three mistakes vs one process (≈ 1 min)
+	for n in 2 4; do $(TORCHRUN) --nproc-per-node $$n -m distributed_llm_training.experiments.sft_check \
+		--out results/sft/correctness_$${n}ranks.json; done
 
 correctness:   ## every variant vs the single-process reference, 2 and 4 ranks (≈ 30 s)
 	$(TORCHRUN) --nproc-per-node 2 -m distributed_llm_training.experiments.correctness --out $(OUT)

@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.2.0 — ring all-reduce, and fine-tuning an LLM on 2 GPUs
+
+- Ring all-reduce from point-to-point messages (reduce-scatter, then all-gather), equal to `dist.all_reduce` on 2, 3
+  and 4 ranks; timings against message size.
+- Data-parallel fine-tuning step: global token count, loss scaling, one synchronization per optimizer step, clipping
+  after synchronization. Checked against the single-process step; three common mistakes reproduced and detected.
+- Qwen2.5-0.5B fine-tuned on 1 and on 2 RTX 4090: 1.92× faster per epoch and in total, same test metrics within noise.
+- `DataParallelBucket` allocates its buffers on the device and in the dtype of the gradients, so it runs on GPUs (NCCL).
+
 ## v0.1.0 — data parallelism from scratch
 
 - Data-parallel wrappers built on `torch.distributed` hooks: blocking all-reduce per gradient, asynchronous

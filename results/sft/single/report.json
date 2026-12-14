@@ -1,0 +1,44 @@
+{
+  "command": "/root/venv/bin/python /root/work/generative-recsys/scripts/train_sft.py --base-model /root/work/ckpt/base --output-dir /root/work/ckpt/single --report-dir /root/work/results/single",
+  "commit": "c97fc67",
+  "upstream_commit": "5f4f733",
+  "base_model": "/root/work/ckpt/base",
+  "tiny": false,
+  "config": {
+    "micro_batch_size": 16,
+    "grad_accum": 64,
+    "epochs": 10,
+    "lr": 0.0003,
+    "warmup": 20,
+    "eval_fraction": 0.05,
+    "patience": 3,
+    "seed": 42,
+    "max_steps": null,
+    "shuffle": true,
+    "restore_best": true
+  },
+  "max_len": 512,
+  "dtype": "torch.bfloat16",
+  "n_train": 79834,
+  "n_train_per_task": [
+    36259,
+    7316,
+    36259
+  ],
+  "n_valid": 4532,
+  "steps_per_epoch": 78,
+  "steps_done": 429,
+  "steps_planned": 780,
+  "early_stopped": true,
+  "best_step": 312,
+  "best_eval_loss": 1.5296170224369046,
+  "last_train_loss": 0.26695602177642286,
+  "wall_time_s": 2976.2,
+  "s_per_step": 6.94,
+  "device": "NVIDIA GeForce RTX 4090",
+  "peak_vram_gib": 14.93,
+  "versions": {
+    "torch": "2.6.0+cu124",
+    "transformers": "4.57.1"
+  }
+}

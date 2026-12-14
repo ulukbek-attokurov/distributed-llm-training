@@ -30,7 +30,8 @@ class Bucket:
         self.n_ready = 0  # how many params have copied their grad in, this backward
         self.work = None  # handle of the in-flight all-reduce
         self.views = {}  # param -> view into self.flat, with the param's shape
-        self.flat = torch.zeros(sum([p.numel() for p in self.params]))
+        # same device and dtype as the gradients: NCCL cannot send CPU tensors, and bf16 halves the traffic
+        self.flat = torch.zeros(sum(p.numel() for p in params), dtype=params[0].dtype, device=params[0].device)
         start = 0
         for p in params:
             self.views[p] = self.flat[start : start + p.numel()].view(p.shape)

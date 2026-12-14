@@ -1,0 +1,90 @@
+{
+  "world_size": 2,
+  "steps": 4,
+  "runs": [
+    {
+      "variant": "correct",
+      "micro_batches": 4,
+      "max_abs_weight_diff": 1.3597309589385986e-07,
+      "max_rel_grad_norm_error": 6.436562149936265e-08,
+      "ok": true
+    },
+    {
+      "variant": "correct",
+      "micro_batches": 5,
+      "max_abs_weight_diff": 1.9185245037078857e-07,
+      "max_rel_grad_norm_error": 7.309221283779976e-08,
+      "ok": true
+    },
+    {
+      "variant": "correct",
+      "micro_batches": 6,
+      "max_abs_weight_diff": 1.5139812603592873e-07,
+      "max_rel_grad_norm_error": 0.0,
+      "ok": true
+    },
+    {
+      "variant": "mean per rank",
+      "micro_batches": 4,
+      "max_abs_weight_diff": 0.003507265355437994,
+      "max_rel_grad_norm_error": 0.018404637515771594,
+      "ok": false
+    },
+    {
+      "variant": "mean per rank",
+      "micro_batches": 5,
+      "max_abs_weight_diff": 0.003622164949774742,
+      "max_rel_grad_norm_error": 0.10404321318249976,
+      "ok": false
+    },
+    {
+      "variant": "mean per rank",
+      "micro_batches": 6,
+      "max_abs_weight_diff": 0.0027787922881543636,
+      "max_rel_grad_norm_error": 0.02252958826765239,
+      "ok": false
+    },
+    {
+      "variant": "loss not scaled by N",
+      "micro_batches": 4,
+      "max_abs_weight_diff": 1.1920928955078125e-07,
+      "max_rel_grad_norm_error": 0.5,
+      "ok": false
+    },
+    {
+      "variant": "loss not scaled by N",
+      "micro_batches": 5,
+      "max_abs_weight_diff": 1.1106021702289581e-07,
+      "max_rel_grad_norm_error": 0.5000000365461064,
+      "ok": false
+    },
+    {
+      "variant": "loss not scaled by N",
+      "micro_batches": 6,
+      "max_abs_weight_diff": 6.929622031748295e-08,
+      "max_rel_grad_norm_error": 0.5000000360149566,
+      "ok": false
+    },
+    {
+      "variant": "clip before sync",
+      "micro_batches": 4,
+      "max_abs_weight_diff": 0.0006027128547430038,
+      "max_rel_grad_norm_error": 0.6033619845262992,
+      "ok": false
+    },
+    {
+      "variant": "clip before sync",
+      "micro_batches": 5,
+      "max_abs_weight_diff": 0.0003286313731223345,
+      "max_rel_grad_norm_error": 0.6686794983426281,
+      "ok": false
+    },
+    {
+      "variant": "clip before sync",
+      "micro_batches": 6,
+      "max_abs_weight_diff": 0.00020367233082652092,
+      "max_rel_grad_norm_error": 0.5435352036476524,
+      "ok": false
+    }
+  ]
+}

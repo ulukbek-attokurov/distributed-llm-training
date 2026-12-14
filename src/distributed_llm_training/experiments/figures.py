@@ -1,4 +1,4 @@
-"""Figures for the README, from the result files in results/data_parallel (run after the experiments)."""
+"""Figures for the README, from the files in results/ (run after the experiments)."""
 
 import glob
 import json
@@ -11,6 +11,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 RESULTS = Path("results/data_parallel")
+RING_RESULTS = Path("results/collectives")
+SFT_RESULTS = Path("results/sft")
 FIGURES = Path("docs/figures")
 BLUE, ORANGE, GRAY, RED = "#257de0", "#f47230", "#b4b4b4", "#dc3c3d"
 TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
@@ -181,7 +183,50 @@ def timeline():
     save(fig, "timeline.png")
 
 
+def ring_cost():
+    styles = {"ring": (BLUE, "o"), "reduce + broadcast": (ORANGE, "s"), "dist.all_reduce": (TEXT2, "^")}
+    fig, axes = plt.subplots(1, 3, figsize=(10, 3.7), sharey=True)
+    for ax, n in zip(axes, [2, 3, 4], strict=True):
+        runs = [json.loads(f.read_text()) for f in sorted(RING_RESULTS.glob(f"ring_cost_{n}ranks_run*.json"))]
+        for method, (color, marker) in styles.items():
+            per_run = [[r["median_ms"] for r in run["rows"] if r["method"] == method] for run in runs]
+            mib = [r["kib"] / 1024 for r in runs[0]["rows"] if r["method"] == method]
+            med = [statistics.median(v) for v in zip(*per_run, strict=True)]
+            ax.plot(mib, med, color=color, lw=2, marker=marker, ms=6, markeredgecolor="white", label=method)
+        ax.set_xscale("log", base=2)
+        ax.set_yscale("log")
+        ax.set_xticks([2**-8, 2**-4, 1, 2**6], ["4 KiB", "64 KiB", "1 MiB", "64 MiB"])
+        ax.set_title(f"{n} ranks")
+        ax.set_xlabel("tensor size")
+    axes[0].set_ylabel("time, ms (log)")
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="upper left", bbox_to_anchor=(0.01, 1.08), ncol=3, fontsize=9)
+    fig.tight_layout()
+    save(fig, "ring_cost.png")
+
+
+def sft_training():
+    runs = {"1 GPU": ("single", ORANGE, "s"), "2 GPUs, data parallel": ("dp_2gpu", BLUE, "o")}
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.7), sharey=True)
+    for label, (folder, color, marker) in runs.items():
+        lines = (SFT_RESULTS / folder / "rows.jsonl").read_text().splitlines()
+        evals = [r for r in map(json.loads, lines) if "eval_loss" in r]
+        loss = [r["eval_loss"] for r in evals]
+        for ax, x in [(axes[0], [r["step"] for r in evals]), (axes[1], [r["elapsed_s"] / 60 for r in evals])]:
+            ax.plot(x, loss, color=color, lw=2, marker=marker, ms=6, markeredgecolor="white", label=label)
+    axes[0].set_title("Same learning per step")
+    axes[0].set_xlabel("optimizer step (1,024 examples each)")
+    axes[0].set_ylabel("validation loss")
+    axes[1].set_title("Less time per step")
+    axes[1].set_xlabel("wall time, minutes")
+    axes[1].set_xlim(left=0)
+    axes[0].legend(fontsize=9)
+    fig.tight_layout()
+    save(fig, "sft_training.png")
+
+
 def main():
+    ring_cost()
+    sft_training()
     correctness()
     comm_granularity()
     step_time()
