@@ -5,6 +5,11 @@ from pathlib import Path
 
 import torch.distributed as dist
 
+# Import before any process group exists. Functions in torch.distributed.nn use the current default group as a default
+# argument; torch.optim imports the module on first use, and then they keep the group alive: destroy_process_group() no
+# longer stops gloo's threads, and one of them can abort the process while the interpreter exits.
+import torch.distributed.nn  # noqa: F401
+
 
 def setup():
     """Join the default process group; torchrun has set RANK, WORLD_SIZE, MASTER_ADDR and MASTER_PORT."""
